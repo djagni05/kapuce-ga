@@ -1,0 +1,53 @@
+Options -Indexes
+ServerSignature Off
+
+# PHP settings
+php_flag display_errors Off
+php_value upload_max_filesize 10M
+php_value post_max_size 12M
+php_value max_execution_time 60
+
+# Charset
+AddDefaultCharset UTF-8
+
+# Protect sensitive directories
+<FilesMatch "\.(sql|json|env|md|log)$">
+  Order allow,deny
+  Deny from all
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Redirect HTTP to HTTPS (uncomment in production)
+  # RewriteCond %{HTTPS} off
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Block direct access to config and includes
+  RewriteRule ^config/     - [F,L]
+  RewriteRule ^includes/   - [F,L]
+  RewriteRule ^sql/        - [F,L]
+
+  # Clean URLs (optional) : /listing/ID -> /listing-detail.php?id=ID
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^listing/([a-zA-Z0-9_-]+)/?$ /listing-detail.php?id=$1 [L,QSA]
+
+  # 404 fallback
+  ErrorDocument 404 /404.php
+</IfModule>
+
+# Gzip compression
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json
+</IfModule>
+
+# Browser caching
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/png  "access plus 1 month"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType text/css   "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+</IfModule>

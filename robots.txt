@@ -1,0 +1,26 @@
+User-agent: *
+Allow: /
+
+# Pages publiques indexables
+Allow: /index.html
+Allow: /hh.html
+Allow: /listings.html
+Allow: /listing-detail.html
+Allow: /student.html
+Allow: /about.html
+Allow: /contact.html
+Allow: /faq.html
+Allow: /terms.html
+Allow: /presentation.html
+
+# Pages privées — non indexables
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /messages.html
+Disallow: /post-listing.html
+Disallow: /profile.html
+Disallow: /auth.html
+Disallow: /reset.html
+Disallow: /login-admin.html
+
+Sitemap: /sitemap.xml

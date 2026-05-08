@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Réinitialisation – KAPUCE.G</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:system-ui,sans-serif;background:linear-gradient(135deg,#0F172A,#1B4FD8);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem}
+    .card{background:#fff;border-radius:20px;padding:2.5rem 2rem;width:100%;max-width:420px;text-align:center;box-shadow:0 25px 60px rgba(0,0,0,.35)}
+    .icon{font-size:3rem;margin-bottom:1rem}
+    h2{font-size:1.2rem;font-weight:800;color:#0F172A;margin-bottom:.5rem}
+    p{font-size:.82rem;color:#64748B;line-height:1.65;margin-bottom:1.5rem}
+    .bar{height:6px;background:#E2E8F0;border-radius:3px;overflow:hidden;margin-bottom:1rem}
+    .bar-fill{height:100%;background:linear-gradient(90deg,#1B4FD8,#059669);border-radius:3px;width:0%;transition:width .2s ease}
+    .step{font-size:.75rem;color:#94A3B8;margin-bottom:1.5rem;min-height:1.2em}
+    .btn{display:inline-block;padding:.8rem 2rem;background:#1B4FD8;color:#fff;border:none;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;text-decoration:none;transition:background .2s}
+    .btn:hover{background:#1e40af}
+    .done{display:none}
+    .log{text-align:left;background:#F8FAFC;border-radius:10px;padding:.85rem 1rem;font-size:.72rem;color:#475569;line-height:1.8;margin-bottom:1.25rem;max-height:200px;overflow-y:auto}
+  </style>
+</head>
+<body>
+<div class="card">
+  <div id="view-loading">
+    <div class="icon">🔄</div>
+    <h2>Réinitialisation en cours…</h2>
+    <p>Nettoyage du cache et des données.<br>Vous serez redirigé automatiquement.</p>
+    <div class="bar"><div class="bar-fill" id="bar"></div></div>
+    <div class="step" id="step-label">Démarrage…</div>
+  </div>
+
+  <div class="done" id="view-done">
+    <div class="icon">✅</div>
+    <h2>Réinitialisation terminée !</h2>
+    <p>Toutes les données ont été effacées. Les nouveaux modules seront chargés automatiquement.</p>
+    <div class="log" id="log"></div>
+    <a href="index.html" class="btn">Ouvrir KAPUCE.G →</a>
+  </div>
+</div>
+
+<script>
+const steps = [
+  { pct: 15, label: 'Effacement du localStorage…', fn: () => {
+    const keys = Object.keys(localStorage).filter(k => k.startsWith('kapuce_'));
+    keys.forEach(k => localStorage.removeItem(k));
+    return `${keys.length} clé(s) KAPUCE.G supprimée(s)`;
+  }},
+  { pct: 35, label: 'Effacement du sessionStorage…', fn: () => {
+    const n = Object.keys(sessionStorage).length;
+    sessionStorage.clear();
+    return `${n} clé(s) supprimée(s) du sessionStorage`;
+  }},
+  { pct: 55, label: 'Suppression des caches Service Worker…', fn: async () => {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+      return `${keys.length} cache(s) Service Worker supprimé(s)`;
+    }
+    return 'Aucun Service Worker détecté';
+  }},
+  { pct: 80, label: 'Nettoyage logs de filtre…', fn: () => {
+    localStorage.removeItem('kapuce_filter_logs');
+    return 'Logs de filtre effacés';
+  }},
+  { pct: 100, label: 'Terminé !', fn: () => 'Les nouvelles données seront rechargées à l\'ouverture.' },
+];
+
+const bar       = document.getElementById('bar');
+const stepLabel = document.getElementById('step-label');
+const log       = document.getElementById('log');
+
+async function run() {
+  const lines = [];
+  for (const step of steps) {
+    stepLabel.textContent = step.label;
+    const result = await step.fn();
+    bar.style.width = step.pct + '%';
+    lines.push('✓ ' + result);
+    log.innerHTML = lines.join('<br>');
+    await new Promise(r => setTimeout(r, 250));
+  }
+
+  document.getElementById('view-loading').style.display = 'none';
+  document.getElementById('view-done').style.display    = 'block';
+
+  setTimeout(() => { window.location.href = 'index.html?t=' + Date.now(); }, 2500);
+}
+
+setTimeout(run, 400);
+</script>
+</body>
+</html>
